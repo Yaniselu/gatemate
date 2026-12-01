@@ -48,7 +48,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         heading: 'Who receives your data',
         body: [
           'Trip members see the trip details and messages you share with that group. Lounge participants see your first name and messages.',
-          'Service providers acting on our instructions under data processing agreements: Render (hosting and database, EU region in Frankfurt), Brevo (account emails, EU), Anthropic and Google (answering Velo assistant questions; only the conversation and the trip details needed to answer are sent), RevenueCat (subscription status), Apple and Google (sign-in and push notifications).',
+          'Service providers acting on our instructions under data processing agreements: Render (hosting and database, EU region in Frankfurt), Brevo (account emails, EU), Google (Gemini API, answering Velo assistant questions after you agree; only the conversation and the trip details needed to answer are sent, never your e-mail, password or passport details), RevenueCat (subscription status), Apple and Google (sign-in and push notifications).',
           'Public data services such as weather, map, currency and flight-tracking providers receive only airport codes, coordinates of airports or flight identifiers, never your account details.',
           'We disclose data to authorities only when the law requires it.',
         ],

@@ -86,7 +86,7 @@ export class AssistantPage implements OnInit {
   }
 
   private ageKey(): string {
-    return `gm_velo_adult_${this.auth.user()?.id ?? 'anon'}`;
+    return `gm_velo_consent_${this.auth.user()?.id ?? 'anon'}`;
   }
 
   run(prompt: string): void {

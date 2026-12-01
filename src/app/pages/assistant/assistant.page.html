@@ -17,11 +17,17 @@
     <div class="page">
       <section class="hero">
         <div class="orb big" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h1 class="anim-fade-up">{{ 'Velo is for adults' | t }}</h1>
-        <p class="lead anim-fade-up" style="--i: 1">{{ 'Velo uses an AI service whose terms require users to be 18 or older. Everything else in Gatemate works for you as usual.' | t }}</p>
+        <h1 class="anim-fade-up">{{ 'Before you use Velo' | t }}</h1>
+        <p class="lead anim-fade-up" style="--i: 1">{{ 'Velo is an AI assistant for users aged 18 or older.' | t }}</p>
       </section>
-      <div class="age-actions anim-fade-up" style="--i: 2">
-        <button class="gm-btn block" (click)="confirmAdult()">{{ 'I’m 18 or older' | t }}</button>
+      <div class="card pad consent anim-fade-up" style="--i: 2">
+        <p><b>{{ 'What is shared' | t }}</b></p>
+        <p>{{ 'To answer you, your messages to Velo and the trip details needed for the answer (flights, airports, dates, destination and your checklist) are sent to Google Gemini, an AI service from Google. Your e-mail, password and passport details are never sent.' | t }}</p>
+        <p>{{ 'Google processes this data only to generate the answer and does not use it to train its models. AI answers can be wrong, so check important details with your airline.' | t }}</p>
+        <a routerLink="/legal/privacy">{{ 'Privacy Policy' | t }}</a>
+      </div>
+      <div class="age-actions anim-fade-up" style="--i: 3">
+        <button class="gm-btn block" (click)="confirmAdult()">{{ 'I’m 18+ and agree' | t }}</button>
         <a class="gm-btn ghost block" routerLink="/tabs/home">{{ 'Back to Gatemate' | t }}</a>
       </div>
     </div>

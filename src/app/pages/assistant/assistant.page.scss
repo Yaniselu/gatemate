@@ -579,3 +579,19 @@
 .age-actions a {
   text-decoration: none;
 }
+
+.consent {
+  margin: 4px 4px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gm-ink-2);
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  a {
+    color: var(--gm-accent-strong);
+    font-weight: 600;
+  }
+}
