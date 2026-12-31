@@ -2050,3 +2050,15 @@
 @To answer you, your messages to Velo and the trip details needed for the answer (flights, airports, dates, destination and your checklist) are sent to Google Gemini, an AI service from Google. Your e-mail, password and passport details are never sent.	Per risponderti, i tuoi messaggi a Velo e i dettagli del viaggio necessari (voli, aeroporti, date, destinazione e la tua lista) vengono inviati a Google Gemini, un servizio di IA di Google. E-mail, password e dati del passaporto non vengono mai inviati.
 @Google processes this data only to generate the answer and does not use it to train its models. AI answers can be wrong, so check important details with your airline.	Google tratta questi dati solo per generare la risposta e non li usa per addestrare i suoi modelli. Le risposte dell’IA possono essere sbagliate: verifica i dettagli importanti con la compagnia aerea.
 @I’m 18+ and agree	Ho 18+ anni e accetto
+@Departure time missing	Manca l’orario di partenza
+@Boarding passes don’t include the departure time. Add it from your booking so reminders are right.	Le carte d’imbarco non riportano l’orario di partenza. Aggiungilo dalla prenotazione così i promemoria saranno giusti.
+@Lands	Atterra
+@Save times	Salva orari
+@Edit times	Modifica orari
+@Tap to add it	Tocca per aggiungerlo
+@Enter the departure time from your booking.	Inserisci l’orario di partenza dalla prenotazione.
+@Arrival must be after departure.	L’arrivo deve essere dopo la partenza.
+@Flight times saved	Orari del volo salvati
+@Add the departure time · {flight}	Aggiungi l’orario di partenza · {flight}
+@Only the person who added this flight can change its times.	Solo chi ha aggiunto il volo può cambiarne gli orari.
+@The new time must be on the same day as the flight.	Il nuovo orario deve essere nello stesso giorno del volo.

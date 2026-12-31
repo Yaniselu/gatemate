@@ -37,6 +37,11 @@ export function buildAlerts(trips: Trip[], ctx: EngineContext): FlightAlert[] {
         out.push({ ...base, id: `check-${f.id}`, kind: 'checklist', title: undone > 1 ? tr('{n} things left on your checklist', { n: undone }) : tr('1 thing left on your checklist'), body: trip.checklist.filter((c) => !c.done).map((c) => c.label).slice(0, 3).join(' · '), createdAt: iso(dep - 36 * H), scheduledFor: iso(dep - 36 * H) });
       }
 
+      if (f.timeEstimated) {
+        out.push({ ...base, id: `time-${f.id}`, kind: 'checklist', title: tr('Add the departure time · {flight}', { flight: f.number }), body: tr('Boarding passes don’t include the departure time. Add it from your booking so reminders are right.'), createdAt: iso(Math.min(ctx.now, dep - 48 * H)), scheduledFor: iso(Math.min(ctx.now, dep - 48 * H)) });
+        continue;
+      }
+
       const km = ctx.kmToAirport?.(f.from.code);
       const plan = arrivalPlan(f, schengen, km);
       const leave = { time: clock(plan.leaveAt, f.from.timezone), airport: f.from.code, hours: plan.arriveBeforeH, min: plan.driveMin };

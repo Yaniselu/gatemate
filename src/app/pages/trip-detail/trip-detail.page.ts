@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonToolbar } from '@ionic/angular/standalone';
 import { TravelStore } from '../../core/services/travel.store';
+import { GatemateApi } from '../../core/services/api';
+import { zonedToUtc } from '../../core/utils/tz';
 import { ToastService } from '../../core/services/toast.service';
 import { PlatformService } from '../../core/services/platform.service';
 import { BaggageAllowance, BagItem, Traveller, Trip, VerificationMethod, Flight } from '../../core/models';
@@ -63,6 +65,9 @@ export class TripDetailPage implements OnInit {
   private achievements = inject(AchievementsService);
   private dest = inject(DestinationService);
   readonly sharing = signal(false);
+  readonly timesOpen = signal<string | null>(null);
+  readonly savingTimes = signal(false);
+  private api = inject(GatemateApi);
 
   readonly trip = computed<Trip | undefined>(() => this.store.trip(this.id()));
   readonly section = signal<Section>('flights');
@@ -316,4 +321,49 @@ export class TripDetailPage implements OnInit {
       void this.toast.show('Couldn’t show it on the lock screen. Needs iOS 16.2 or later.', 'error');
     }
   }
+
+  timeOf(iso: string, tz: string, blank?: boolean): string {
+    if (blank) return '';
+    return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso));
+  }
+
+  private dayOf(iso: string, tz: string): string {
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz }).format(new Date(iso));
+  }
+
+  async saveTimes(f: Flight, dep: string, arr: string) {
+    if (!/^\d{2}:\d{2}$/.test(dep)) {
+      void this.toast.show('Enter the departure time from your booking.', 'error');
+      return;
+    }
+    const day = this.dayOf(f.departure, f.from.timezone);
+    const depLocal = `${day}T${dep}`;
+    let arrLocal: string | undefined;
+    if (/^\d{2}:\d{2}$/.test(arr)) {
+      const depUtc = zonedToUtc(depLocal, f.from.timezone).getTime();
+      for (let add = 0; add <= 1 && !arrLocal; add++) {
+        const d = new Date(Date.parse(`${day}T00:00:00Z`) + add * 86_400_000).toISOString().slice(0, 10);
+        const cand = `${d}T${arr}`;
+        const at = zonedToUtc(cand, f.to.timezone).getTime();
+        if (at > depUtc && at - depUtc < 20 * 3_600_000) arrLocal = cand;
+      }
+      if (!arrLocal) {
+        void this.toast.show('Arrival must be after departure.', 'error');
+        return;
+      }
+    }
+    this.savingTimes.set(true);
+    try {
+      const updated = await this.api.setFlightTimes(f.id, depLocal, arrLocal);
+      this.store.replaceFlight(updated);
+      this.timesOpen.set(null);
+      this.platform.impact();
+      void this.toast.show('Flight times saved', 'success');
+    } catch (e) {
+      void this.toast.show(e instanceof Error ? e.message : 'Couldn’t update this flight. Try again.', 'error');
+    } finally {
+      this.savingTimes.set(false);
+    }
+  }
+
 }

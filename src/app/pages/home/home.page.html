@@ -85,19 +85,24 @@
           <div class="route">
             <div>
               <div class="code">{{ n.flight.from.code }}</div>
-              <div class="meta">{{ n.flight.departure | clock: n.flight.from.timezone }}@if (n.flight.delayMinutes && n.flight.scheduledDeparture) { <s>{{ n.flight.scheduledDeparture | clock: n.flight.from.timezone }}</s>} · {{ n.flight.from.city }}</div>
+              <div class="meta">@if (n.flight.timeEstimated) {--:--} @else {{{ n.flight.departure | clock: n.flight.from.timezone }}}@if (n.flight.delayMinutes && n.flight.scheduledDeparture) { <s>{{ n.flight.scheduledDeparture | clock: n.flight.from.timezone }}</s>} · {{ n.flight.from.city }}</div>
             </div>
             <gm-route-arc class="arc" [progress]="flightProgress()" />
             <div class="right">
               <div class="code">{{ n.flight.to.code }}</div>
-              <div class="meta">{{ n.flight.to.city }} · {{ n.flight.arrival | clock: n.flight.to.timezone }}</div>
+              <div class="meta">{{ n.flight.to.city }} · @if (n.flight.timeEstimated) {--:--} @else {{{ n.flight.arrival | clock: n.flight.to.timezone }}}</div>
             </div>
           </div>
 
           <div class="board">
             <div class="count">
-              <span class="gm-label light">{{ 'Boarding in' | t }}</span>
-              <gm-countdown [target]="n.flight.boardingTime" [doneLabel]="'Boarding now' | t" />
+              @if (n.flight.timeEstimated) {
+                <span class="gm-label light">{{ 'Departure time missing' | t }}</span>
+                <b class="set-time">{{ 'Tap to add it' | t }}</b>
+              } @else {
+                <span class="gm-label light">{{ 'Boarding in' | t }}</span>
+                <gm-countdown [target]="n.flight.boardingTime" [doneLabel]="'Boarding now' | t" />
+              }
             </div>
             <div class="facts">
               <span><span class="gm-label light">{{ 'Gate' | t }}</span><b>{{ n.flight.gate ?? ('TBA' | t) }}</b></span>

@@ -124,10 +124,13 @@ export class AchievementsService {
 
   async openedToday(): Promise<void> {
     await this.load();
-    const today = new Date().toISOString().slice(0, 10);
+    const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const today = day(new Date());
     const s = this.state();
     if (s.lastDay === today) return;
-    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    const yesterday = day(y);
     this.state.set({ ...s, streak: s.lastDay === yesterday ? s.streak + 1 : 1, lastDay: today });
     this.evaluate();
   }

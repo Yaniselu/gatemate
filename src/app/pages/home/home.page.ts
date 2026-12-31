@@ -77,7 +77,7 @@ export class HomePage implements OnInit {
   readonly steps = ['Check-in', 'Security', 'Gate', 'Boarding', 'Take-off'];
   readonly stepIndex = computed(() => {
     const f = this.next()?.flight;
-    if (!f) return 0;
+    if (!f || f.timeEstimated) return 0;
     const toDep = new Date(f.departure).getTime() - this.now();
     const toBoard = new Date(f.boardingTime).getTime() - this.now();
     if (toDep <= 0) return 4;
@@ -88,7 +88,7 @@ export class HomePage implements OnInit {
   });
   readonly flightProgress = computed(() => {
     const f = this.next()?.flight;
-    if (!f) return 0;
+    if (!f || f.timeEstimated) return 0;
     const dep = new Date(f.departure).getTime();
     const arr = new Date(f.arrival).getTime();
     return Math.max(0, Math.min(1, (this.now() - dep) / (arr - dep)));

@@ -34,10 +34,12 @@ public class ClaimService {
     private final JsonMapper json;
 
     private final CompanionEntity.Repo companions;
+    private final org.springframework.beans.factory.ObjectProvider<app.gatemate.trip.FlightStatusJob> schedule;
 
     public ClaimService(UserRepository users, Repos.Flights flights, TripService trips, AirportCatalog airports, List<BookingProvider> providers, JsonMapper json,
-            CompanionEntity.Repo companions) {
+            CompanionEntity.Repo companions, org.springframework.beans.factory.ObjectProvider<app.gatemate.trip.FlightStatusJob> schedule) {
         this.companions = companions;
+        this.schedule = schedule;
         this.users = users;
         this.flights = flights;
         this.trips = trips;
@@ -178,6 +180,9 @@ public class ClaimService {
         f.arrivalAt = dep.plus(Duration.ofMinutes(Math.round(30 + AirportCatalog.distanceKm(from, to) / 800 * 60)));
         f.boardingAt = dep.minus(Duration.ofMinutes(40));
         f.bookingRef = p.bookingRef();
+        f.timeEstimated = true;
+        f.arrivalEstimated = true;
+        schedule.ifAvailable(s -> s.applySchedule(f));
         return f;
     }
 

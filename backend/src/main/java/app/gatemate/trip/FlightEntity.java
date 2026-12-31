@@ -35,6 +35,8 @@ public class FlightEntity {
     public String aircraftType;
     public String aircraftReg;
     public int delayMinutes;
+    public boolean timeEstimated;
+    public boolean arrivalEstimated;
     public int arrivalDelayMinutes;
     public Instant createdAt = Instant.now();
 

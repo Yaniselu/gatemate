@@ -2050,3 +2050,15 @@
 @To answer you, your messages to Velo and the trip details needed for the answer (flights, airports, dates, destination and your checklist) are sent to Google Gemini, an AI service from Google. Your e-mail, password and passport details are never sent.	Ca să-ți răspundă, mesajele tale către Velo și detaliile călătoriei necesare (zboruri, aeroporturi, date, destinație și lista ta) sunt trimise la Google Gemini, un serviciu AI de la Google. Emailul, parola și datele din pașaport nu sunt trimise niciodată.
 @Google processes this data only to generate the answer and does not use it to train its models. AI answers can be wrong, so check important details with your airline.	Google folosește aceste date doar ca să genereze răspunsul și nu le folosește pentru a-și antrena modelele. Răspunsurile AI pot fi greșite, așa că verifică detaliile importante cu compania aeriană.
 @I’m 18+ and agree	Am 18+ ani și sunt de acord
+@Departure time missing	Lipsește ora de plecare
+@Boarding passes don’t include the departure time. Add it from your booking so reminders are right.	Biletele de îmbarcare nu conțin ora de plecare. Adaug-o din rezervare ca notificările să fie corecte.
+@Lands	Aterizează
+@Save times	Salvează orele
+@Edit times	Modifică orele
+@Tap to add it	Atinge ca s-o adaugi
+@Enter the departure time from your booking.	Introdu ora de plecare din rezervare.
+@Arrival must be after departure.	Sosirea trebuie să fie după plecare.
+@Flight times saved	Orele zborului au fost salvate
+@Add the departure time · {flight}	Adaugă ora de plecare · {flight}
+@Only the person who added this flight can change its times.	Doar persoana care a adăugat zborul îi poate schimba orele.
+@The new time must be on the same day as the flight.	Noua oră trebuie să fie în aceeași zi cu zborul.

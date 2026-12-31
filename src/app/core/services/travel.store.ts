@@ -80,7 +80,7 @@ export class TravelStore {
     for (const trip of this.trips()) {
       for (const flight of trip.flights) {
         const dep = new Date(flight.departure).getTime();
-        if (dep > now - 30 * 60_000 && (!best || dep < new Date(best.flight.departure).getTime())) best = { flight, trip };
+        if (dep > now - (flight.timeEstimated ? 12 * 3_600_000 : 30 * 60_000) && (!best || dep < new Date(best.flight.departure).getTime())) best = { flight, trip };
       }
     }
     return best;

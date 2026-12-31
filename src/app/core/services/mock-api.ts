@@ -273,7 +273,7 @@ export class MockApi extends GatemateApi {
           to: AIRPORTS[p.to] ?? { code: p.to, city: p.to, name: `${p.to} Airport`, country: '', timezone: 'UTC' },
           departure: dep.toISOString(), arrival: new Date(dep.getTime() + 150 * 60_000).toISOString(), boardingTime: new Date(dep.getTime() - 40 * 60_000).toISOString(),
           cabin: 'Economy', bookingRef: p.bookingRef, passengerName: `${user.legalFirstName} ${user.legalLastName}`, status: 'scheduled', durationMinutes: 150, distanceKm: 1500,
-          ownerFlying: false, passengers: [passenger],
+          ownerFlying: false, passengers: [passenger], timeEstimated: true, arrivalEstimated: true,
           verification: { status: 'verified', method: 'boarding-pass', checkedAt: new Date().toISOString(), checks: [{ label: 'Passenger name matches a family member', ok: true }] },
         });
         return this.delay(trip, 0, 0);
@@ -293,6 +293,8 @@ export class MockApi extends GatemateApi {
         departure: dep.toISOString(),
         arrival: new Date(dep.getTime() + 150 * 60_000).toISOString(),
         boardingTime: new Date(dep.getTime() - 40 * 60_000).toISOString(),
+        timeEstimated: true,
+        arrivalEstimated: true,
         seat: p.seat,
         cabin: 'Economy',
         bookingRef: p.bookingRef,
@@ -532,6 +534,16 @@ export class MockApi extends GatemateApi {
     const f = this.flight(flightId);
     if (!(f.passengers ?? []).some((p) => p.companionId === companionId)) this.requireTripAllowance(1);
     f.passengers = [...(f.passengers ?? []).filter((p) => p.companionId !== companionId), this.passenger(companionId, seat)];
+    return this.delay({ ...f }, 250, 500);
+  }
+
+  async setFlightTimes(flightId: string, departure: string, arrival?: string): Promise<Flight> {
+    const f = this.flight(flightId);
+    const dep = zonedToUtc(departure, f.from.timezone);
+    const block = new Date(f.arrival).getTime() - new Date(f.departure).getTime();
+    const arr = arrival ? zonedToUtc(arrival, f.to.timezone) : new Date(dep.getTime() + block);
+    if (arr.getTime() <= dep.getTime()) throw new ApiError('Arrival must be after departure.', 400, 'bad_arrival');
+    Object.assign(f, { departure: dep.toISOString(), scheduledDeparture: dep.toISOString(), arrival: arr.toISOString(), scheduledArrival: arr.toISOString(), boardingTime: new Date(dep.getTime() - 40 * 60_000).toISOString(), delayMinutes: 0, durationMinutes: Math.round((arr.getTime() - dep.getTime()) / 60_000), timeEstimated: false, arrivalEstimated: f.arrivalEstimated && !arrival });
     return this.delay({ ...f }, 250, 500);
   }
 

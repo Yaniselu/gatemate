@@ -98,6 +98,8 @@ export interface Flight {
   fareName?: string;
   baggage?: BaggageAllowance;
   verification?: FlightVerification;
+  timeEstimated?: boolean;
+  arrivalEstimated?: boolean;
 }
 
 export interface BagItem {

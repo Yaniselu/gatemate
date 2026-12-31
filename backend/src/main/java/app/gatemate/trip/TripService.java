@@ -187,6 +187,7 @@ public class TripService {
         f.bookingRef = in.bookingRef();
         var u = users.findById(me).orElseThrow();
         f.passengerName = Text.clean(in.passengerName() != null ? in.passengerName() : u.displayName, 60);
+        f.arrivalEstimated = true;
         f.verificationJson = "{\"status\":\"unverified\",\"method\":\"manual\",\"checkedAt\":\"" + Instant.now() + "\",\"checks\":[]}";
         if (in.passengers() != null) for (var p : in.passengers()) addPassengerTo(f, me, p);
         return dto(createWithFlight(me, f), me);
@@ -217,6 +218,45 @@ public class TripService {
         if (list.size() >= 12) throw ApiException.badRequest("too_many", "Up to 12 extra passengers per flight.");
         list.add(new Seat(c.id.toString(), c.fullName(), in.seat() != null ? in.seat() : old != null ? old.s() : null, old != null ? old.b() : null, old != null ? old.k() : null));
         f.passengersJson = json.writeValueAsString(list);
+    }
+
+    @Transactional
+    public TripDtos.FlightDto setTimes(UUID me, UUID flightId, TripDtos.FlightTimes in) {
+        var f = flights.findById(flightId).orElseThrow(() -> ApiException.notFound("Flight"));
+        requireMember(f.tripId, me);
+        if (!me.equals(f.claimedBy)) throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN, "not_owner", "Only the person who added this flight can change its times.");
+        var from = airports.get(f.fromIata).orElseThrow();
+        var to = airports.get(f.toIata).orElseThrow();
+        Instant dep;
+        Instant arr;
+        try {
+            dep = LocalDateTime.parse(in.departure()).atZone(ZoneId.of(from.tz())).toInstant();
+            arr = in.arrival() == null || in.arrival().isBlank() ? null : LocalDateTime.parse(in.arrival()).atZone(ZoneId.of(to.tz())).toInstant();
+        } catch (Exception e) {
+            throw ApiException.badRequest("bad_date", "Enter a valid departure date and time.");
+        }
+        if (Duration.between(f.departureAt, dep).abs().toHours() > 36) throw ApiException.badRequest("bad_date", "The new time must be on the same day as the flight.");
+        if (arr != null && (!arr.isAfter(dep) || Duration.between(dep, arr).toHours() > 20)) throw ApiException.badRequest("bad_arrival", "Arrival must be after departure.");
+        Duration block = Duration.between(f.departureAt, f.arrivalAt);
+        f.departureAt = dep;
+        f.arrivalAt = arr != null ? arr : dep.plus(block);
+        f.boardingAt = dep.minus(Duration.ofMinutes(40));
+        f.delayMinutes = 0;
+        f.arrivalDelayMinutes = 0;
+        if ("delayed".equals(f.status)) f.status = "scheduled";
+        f.timeEstimated = false;
+        if (arr != null) f.arrivalEstimated = false;
+        flights.save(f);
+        trips.findById(f.tripId).ifPresent(this::refreshBounds);
+        return flightDto(f, me);
+    }
+
+    void refreshBounds(TripEntity t) {
+        var list = flights.findByTripIdOrderByDepartureAt(t.id);
+        if (list.isEmpty()) return;
+        t.startAt = list.stream().map(x -> x.departureAt).min(Comparator.naturalOrder()).orElse(t.startAt);
+        t.endAt = list.stream().map(x -> x.arrivalAt).max(Comparator.naturalOrder()).orElse(t.endAt);
+        trips.save(t);
     }
 
     @Transactional
@@ -385,7 +425,8 @@ public class TripService {
                 f.departs().toString(), f.arrives().toString(), f.boards().toString(), f.gate, f.terminal, f.seat, f.cabin, f.bookingRef == null ? "" : f.bookingRef,
                 f.passengerName, f.status, (int) Duration.between(f.departs(), f.arrives()).toMinutes(), km, f.fareName, node(f.baggageJson), node(f.verificationJson),
                 f.departureAt.toString(), f.arrivalAt.toString(), f.delayMinutes, passengerDtos(f, viewer), f.ownerFlying,
-                viewer != null && viewer.equals(f.claimedBy) ? open(f.barcodeEnc) : null, f.aircraftType, f.aircraftReg);
+                viewer != null && viewer.equals(f.claimedBy) ? open(f.barcodeEnc) : null, f.aircraftType, f.aircraftReg,
+                f.timeEstimated, f.arrivalEstimated);
     }
 
     public TripDtos.AirportDto airportDto(String iata) {

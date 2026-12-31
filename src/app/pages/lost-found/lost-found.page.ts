@@ -255,7 +255,7 @@ export class LostFoundPage implements OnInit {
     const last = this.flights()[0];
     this.draft.set({
       flightId: last?.id ?? '',
-      airline: '', flight: '', date: new Date().toISOString().slice(0, 10), airport: '',
+      airline: '', flight: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10), airport: '',
       reference: '', item: '', details: '', receivedAt: '', expenses: null, currency: 'EUR',
     });
     void g;

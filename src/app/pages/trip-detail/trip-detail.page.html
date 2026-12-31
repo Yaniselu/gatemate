@@ -54,7 +54,7 @@
               }
             }
             @if (upcomingFlights()[0]; as nf) {
-              <gm-airport-day class="card day anim-fade-up" [flight]="nf" />
+              @if (!nf.timeEstimated) { <gm-airport-day class="card day anim-fade-up" [flight]="nf" /> }
               <gm-cabin-air [flight]="nf" />
               @for (x of [nf]; track x.id) { <gm-arrival-transport [flight]="x" [tripId]="t.id" [people]="t.travellers.length" /> }
             }
@@ -67,7 +67,7 @@
                 </div>
                 <div class="timeline">
                   <div class="tl-point">
-                    <b>{{ f.departure | clock: f.from.timezone }}</b>
+                    <b>@if (f.timeEstimated) {--:--} @else {{{ f.departure | clock: f.from.timezone }}}</b>
                     @if (f.delayMinutes && f.scheduledDeparture) { <s class="was">{{ f.scheduledDeparture | clock: f.from.timezone }}</s> }
                     <span class="code">{{ f.from.code }}</span>
                     <small>{{ f.from.city }} · {{ f.terminal ?? '—' }}</small>
@@ -77,12 +77,29 @@
                     <i><ion-icon name="airplane" /></i>
                   </div>
                   <div class="tl-point right">
-                    <b>@if (f.verification?.method === 'manual') {<span class="est" [title]="'Estimated from distance' | t">≈</span>}{{ f.arrival | clock: f.to.timezone }}</b>
+                    <b>@if (f.timeEstimated) {--:--} @else {@if (f.arrivalEstimated) {<span class="est" [title]="'Estimated from distance' | t">≈</span>}{{ f.arrival | clock: f.to.timezone }}}</b>
                     @if (f.delayMinutes && f.scheduledArrival) { <s class="was">{{ f.scheduledArrival | clock: f.to.timezone }}</s> }
                     <span class="code">{{ f.to.code }}</span>
                     <small>{{ f.to.city }}</small>
                   </div>
                 </div>
+                @if (f.timeEstimated || timesOpen() === f.id) {
+                  <div class="set-time" [class.warn]="f.timeEstimated">
+                    @if (f.timeEstimated) {
+                      <p><ion-icon name="time-outline" /> <span><b>{{ 'Departure time missing' | t }}</b>{{ 'Boarding passes don’t include the departure time. Add it from your booking so reminders are right.' | t }}</span></p>
+                    }
+                    <div class="row">
+                      <label><small>{{ 'Departs' | t }} · {{ f.from.code }}</small><input type="time" [value]="timeOf(f.departure, f.from.timezone, f.timeEstimated)" #dep /></label>
+                      <label><small>{{ 'Lands' | t }} · {{ f.to.code }}</small><input type="time" [value]="timeOf(f.arrival, f.to.timezone, f.timeEstimated || f.arrivalEstimated)" #arr /></label>
+                    </div>
+                    <div class="row">
+                      <button type="button" class="gm-btn" [disabled]="savingTimes()" (click)="saveTimes(f, dep.value, arr.value)">{{ 'Save times' | t }}</button>
+                      @if (!f.timeEstimated) { <button type="button" class="gm-btn ghost" (click)="timesOpen.set(null)">{{ 'Cancel' | t }}</button> }
+                    </div>
+                  </div>
+                } @else {
+                  <button type="button" class="edit-time" (click)="timesOpen.set(f.id)"><ion-icon name="create-outline" /> {{ 'Edit times' | t }}</button>
+                }
                 <div class="f-facts">
                   <span><small>{{ 'Date' | t }}</small>{{ f.departure | shortDate: false : f.from.timezone }}</span>
                   <span><small>{{ 'Gate' | t }}</small>{{ f.gate ?? ('TBA' | t) }}</span>

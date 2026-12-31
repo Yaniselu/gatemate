@@ -51,14 +51,48 @@ public class FlightStatusJob {
         }
     }
 
-    void update(FlightEntity f) {
+    private JsonNode lookup(FlightEntity f) {
         String number = f.flightNumber.replace(" ", "");
-        LocalDate day = f.departureAt.atOffset(ZoneOffset.UTC).toLocalDate();
-        JsonNode list = http.get().uri("/flights/number/{n}/{d}?withAircraftImage=false&withLocation=false", number, day)
+        LocalDate day = f.departureAt.atZone(zone(f.fromIata)).toLocalDate();
+        JsonNode list = http.get().uri("/flights/number/{n}/{d}?withAircraftImage=false&withLocation=false&dateLocalRole=Departure", number, day)
                 .header("X-RapidAPI-Key", key).header("X-RapidAPI-Host", "aerodatabox.p.rapidapi.com").retrieve().body(JsonNode.class);
-        if (list == null || !list.isArray()) return;
-        for (JsonNode s : list) {
-            if (!f.fromIata.equals(s.path("departure").path("airport").path("iata").asString(""))) continue;
+        if (list == null || !list.isArray()) return null;
+        for (JsonNode s : list) if (f.fromIata.equals(s.path("departure").path("airport").path("iata").asString(""))) return s;
+        return null;
+    }
+
+    public void applySchedule(FlightEntity f) {
+        if (key == null || key.isBlank()) return;
+        try {
+            JsonNode s = lookup(f);
+            if (s != null) schedule(f, s);
+        } catch (Exception e) {
+            log.debug("schedule {}: {}", f.flightNumber, e.getMessage());
+        }
+    }
+
+    private void schedule(FlightEntity f, JsonNode s) {
+        Instant dep = parse(s.path("departure").path("scheduledTime").path("utc").asString(null));
+        Instant arr = parse(s.path("arrival").path("scheduledTime").path("utc").asString(null));
+        if (dep == null || (!f.timeEstimated && !f.arrivalEstimated)) return;
+        Duration block = Duration.between(f.departureAt, f.arrivalAt);
+        if (f.timeEstimated) {
+            f.departureAt = dep;
+            f.boardingAt = dep.minus(Duration.ofMinutes(40));
+            f.timeEstimated = false;
+        }
+        if (f.arrivalEstimated && arr != null && arr.isAfter(f.departureAt)) {
+            f.arrivalAt = arr;
+            f.arrivalEstimated = false;
+        } else {
+            f.arrivalAt = f.departureAt.plus(block);
+        }
+    }
+
+    void update(FlightEntity f) {
+        JsonNode s = lookup(f);
+        if (s != null) {
+            schedule(f, s);
             JsonNode dep = s.path("departure");
             String model = s.path("aircraft").path("model").asString("");
             if (!model.isBlank()) {
@@ -96,7 +130,6 @@ public class FlightStatusJob {
                 f.status = "departed";
             }
             flights.save(f);
-            return;
         }
     }
 
@@ -123,15 +156,18 @@ public class FlightStatusJob {
         }
     }
 
-    private String local(Instant t, String iata) {
-        ZoneId zone = airports.get(iata).map(a -> {
+    private ZoneId zone(String iata) {
+        return airports.get(iata).map(a -> {
             try {
-                return ZoneId.of(a.tz());
+                return (ZoneId) ZoneId.of(a.tz());
             } catch (Exception e) {
-                return ZoneOffset.UTC;
+                return (ZoneId) ZoneOffset.UTC;
             }
         }).orElse(ZoneOffset.UTC);
-        return t.atZone(zone).toLocalTime().withSecond(0).withNano(0).toString();
+    }
+
+    private String local(Instant t, String iata) {
+        return t.atZone(zone(iata)).toLocalTime().withSecond(0).withNano(0).toString();
     }
 
     private static Instant parse(String s) {

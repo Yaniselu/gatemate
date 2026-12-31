@@ -112,6 +112,7 @@ export abstract class GatemateApi {
   abstract inviteByEmail(targetId: string, email: string): Promise<{ sent: boolean; url: string }>;
   abstract addPassenger(flightId: string, companionId: string, seat?: string): Promise<Flight>;
   abstract removePassenger(flightId: string, companionId: string): Promise<Flight>;
+  abstract setFlightTimes(flightId: string, departure: string, arrival?: string): Promise<Flight>;
   abstract verifyIdentity(lines: string[]): Promise<User>;
   abstract getCompanions(): Promise<Companion[]>;
   abstract addCompanion(c: Pick<Companion, 'firstName' | 'lastName' | 'relation'>): Promise<Companion>;

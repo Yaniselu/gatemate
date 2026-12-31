@@ -977,3 +977,75 @@ gm-airport-day.day {
     color: var(--gm-ink-3);
   }
 }
+
+.set-time {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--gm-surface);
+  display: grid;
+  gap: 10px;
+
+  &.warn {
+    background: rgba(255, 176, 32, 0.12);
+    border: 1px solid rgba(255, 176, 32, 0.35);
+  }
+  p {
+    margin: 0;
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--gm-ink-2);
+    ion-icon {
+      flex: none;
+      font-size: 20px;
+      color: #c27c00;
+    }
+    b {
+      display: block;
+      color: var(--gm-ink);
+      font-size: 14px;
+    }
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    > * {
+      flex: 1;
+    }
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    small {
+      font-size: 11.5px;
+      color: var(--gm-ink-3);
+    }
+  }
+  input {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--gm-line);
+    background: var(--gm-card-bg);
+    color: var(--gm-ink);
+    padding: 0 10px;
+    font: inherit;
+    font-size: 16px;
+  }
+}
+
+.edit-time {
+  margin-top: 8px;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--gm-accent-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}

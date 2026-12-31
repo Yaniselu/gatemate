@@ -35,7 +35,7 @@ import { TranslatePipe } from '../../core/i18n/i18n.service';
           <div><small>{{ 'Passenger' | t }}</small><b>{{ flight().passengerName }}</b></div>
           <div><small>{{ 'Flight' | t }}</small><b>{{ flight().number }}</b></div>
           <div><small>{{ 'Date' | t }}</small><b>{{ flight().departure | shortDate: false : flight().from.timezone }}</b></div>
-          <div><small>{{ 'Boarding' | t }}</small><b>{{ flight().boardingTime | clock: flight().from.timezone }}</b></div>
+          <div><small>{{ 'Boarding' | t }}</small><b>@if (flight().timeEstimated) {—} @else {{{ flight().boardingTime | clock: flight().from.timezone }}}</b></div>
           <div><small>{{ 'Gate' | t }}</small><b>{{ flight().gate ?? ('TBA' | t) }}</b></div>
           <div><small>{{ 'Seat' | t }}</small><b>{{ flight().seat ?? '—' }}</b></div>
         </div>

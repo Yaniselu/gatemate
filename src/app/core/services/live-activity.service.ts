@@ -76,7 +76,7 @@ export class LiveActivityService {
 
   private async sync(f: Flight | null) {
     const now = Date.now();
-    if (!f || this.hidden.has(f.id)) {
+    if (!f || f.timeEstimated || this.hidden.has(f.id)) {
       if (this.last !== 'none') await LiveActivity.end({}).catch(() => {});
       this.last = 'none';
       this.shown.set(new Set());

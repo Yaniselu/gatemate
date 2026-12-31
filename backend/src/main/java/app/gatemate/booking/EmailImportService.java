@@ -104,6 +104,8 @@ public class EmailImportService {
         f.arrivalAt = p.arrival() != null ? p.arrival()
                 : p.departure().plus(Duration.ofMinutes(Math.round(30 + AirportCatalog.distanceKm(from, to) / 800 * 60)));
         f.boardingAt = p.departure().minus(Duration.ofMinutes(40));
+        f.timeEstimated = !p.timeKnown();
+        f.arrivalEstimated = p.arrival() == null;
         f.seat = p.seat();
         f.bookingRef = p.bookingRef() != null ? p.bookingRef() : ref;
         f.passengerName = u.legalFirstName != null && u.legalLastName != null ? u.legalFirstName + " " + u.legalLastName : u.displayName;

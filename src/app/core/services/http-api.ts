@@ -126,6 +126,9 @@ export class HttpApi extends GatemateApi {
   addPassenger(flightId: string, companionId: string, seat?: string) {
     return this.call(this.http.post<Flight>(`${this.base}/flights/${enc(flightId)}/passengers`, { companionId, seat: seat || null }));
   }
+  setFlightTimes(flightId: string, departure: string, arrival?: string) {
+    return this.call(this.http.put<Flight>(`${this.base}/flights/${enc(flightId)}/times`, { departure, arrival: arrival || null }));
+  }
   removePassenger(flightId: string, companionId: string) {
     return this.call(this.http.delete<Flight>(`${this.base}/flights/${enc(flightId)}/passengers/${enc(companionId)}`));
   }

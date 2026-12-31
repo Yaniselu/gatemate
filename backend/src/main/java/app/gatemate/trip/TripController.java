@@ -30,6 +30,11 @@ public class TripController {
         return trips.addManualFlight(CurrentUser.id(), in);
     }
 
+    @PutMapping("/flights/{id}/times")
+    public TripDtos.FlightDto times(@PathVariable UUID id, @Valid @RequestBody TripDtos.FlightTimes in) {
+        return trips.setTimes(CurrentUser.id(), id, in);
+    }
+
     @PostMapping("/flights/{id}/passengers")
     public TripDtos.FlightDto addPassenger(@PathVariable UUID id, @Valid @RequestBody TripDtos.PassengerIn in) {
         return trips.addPassenger(CurrentUser.id(), id, in);
