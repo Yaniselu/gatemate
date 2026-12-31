@@ -251,6 +251,11 @@ public class TripService {
         return flightDto(f, me);
     }
 
+    @Transactional
+    public void refreshTrip(UUID tripId) {
+        if (tripId != null) trips.findById(tripId).ifPresent(this::refreshBounds);
+    }
+
     void refreshBounds(TripEntity t) {
         var list = flights.findByTripIdOrderByDepartureAt(t.id);
         if (list.isEmpty()) return;

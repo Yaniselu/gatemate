@@ -30,7 +30,13 @@ public class FlightStatusJob {
     private final String key;
     private final RestClient http = app.gatemate.common.Http.builder().baseUrl("https://aerodatabox.p.rapidapi.com").build();
 
-    public FlightStatusJob(Repos.Flights flights, AlertService alerts, AirportCatalog airports, GatemateProperties props) {
+    private static final Duration RETRY = Duration.ofHours(12);
+    private final java.util.Map<java.util.UUID, Instant> tried = new java.util.concurrent.ConcurrentHashMap<>();
+    private final org.springframework.beans.factory.ObjectProvider<TripService> trips;
+
+    public FlightStatusJob(Repos.Flights flights, AlertService alerts, AirportCatalog airports, GatemateProperties props,
+            org.springframework.beans.factory.ObjectProvider<TripService> trips) {
+        this.trips = trips;
         this.flights = flights;
         this.alerts = alerts;
         this.airports = airports;
@@ -71,10 +77,31 @@ public class FlightStatusJob {
         }
     }
 
-    private void schedule(FlightEntity f, JsonNode s) {
+    @Scheduled(fixedDelayString = "${gatemate.integrations.schedule-interval:PT1H}", initialDelay = 120_000)
+    @Transactional
+    public void resolveEstimated() {
+        if (key == null || key.isBlank()) return;
+        var now = Instant.now();
+        tried.values().removeIf(t -> t.isBefore(now.minus(RETRY)));
+        int calls = 0;
+        for (var f : flights.findByTimeEstimatedTrueAndDepartureAtBetween(now.minus(Duration.ofHours(12)), now.plus(Duration.ofDays(330)))) {
+            if (calls >= 25) break;
+            if (tried.containsKey(f.id)) continue;
+            tried.put(f.id, now);
+            calls++;
+            applySchedule(f);
+            if (!f.timeEstimated) {
+                flights.save(f);
+                trips.ifAvailable(t -> t.refreshTrip(f.tripId));
+            }
+        }
+    }
+
+    public boolean schedule(FlightEntity f, JsonNode s) {
         Instant dep = parse(s.path("departure").path("scheduledTime").path("utc").asString(null));
         Instant arr = parse(s.path("arrival").path("scheduledTime").path("utc").asString(null));
-        if (dep == null || (!f.timeEstimated && !f.arrivalEstimated)) return;
+        if (dep == null || (!f.timeEstimated && !f.arrivalEstimated)) return false;
+        if (f.timeEstimated && Duration.between(f.departureAt, dep).abs().toHours() > 20) return false;
         Duration block = Duration.between(f.departureAt, f.arrivalAt);
         if (f.timeEstimated) {
             f.departureAt = dep;
@@ -87,6 +114,7 @@ public class FlightStatusJob {
         } else {
             f.arrivalAt = f.departureAt.plus(block);
         }
+        return true;
     }
 
     void update(FlightEntity f) {

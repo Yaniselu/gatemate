@@ -24,6 +24,8 @@ class FlightTimesTest {
     @Autowired TripService trips;
     @Autowired UserRepository users;
     @Autowired Repos.Flights flights;
+    @Autowired app.gatemate.trip.FlightStatusJob job;
+    @Autowired tools.jackson.databind.json.JsonMapper json;
 
     private UUID user() {
         var u = new UserEntity();
@@ -73,4 +75,36 @@ class FlightTimesTest {
         assertThatThrownBy(() -> trips.setTimes(me, id, new TripDtos.FlightTimes(day.plusDays(5) + "T10:00", null))).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> trips.setTimes(user(), id, new TripDtos.FlightTimes(day + "T10:00", null))).isInstanceOf(ApiException.class);
     }
+
+    @Test
+    void scheduleFromFlightDataReplacesThePlaceholder() {
+        var f = new app.gatemate.trip.FlightEntity();
+        f.flightNumber = "LO 6501";
+        f.fromIata = "OTP";
+        f.toIata = "POP";
+        f.departureAt = Instant.parse("2026-12-31T10:00:00Z");
+        f.arrivalAt = Instant.parse("2026-12-31T21:44:00Z");
+        f.boardingAt = f.departureAt.minusSeconds(2400);
+        f.timeEstimated = true;
+        f.arrivalEstimated = true;
+        var node = json.readTree("""
+            {"departure":{"airport":{"iata":"OTP"},"scheduledTime":{"utc":"2026-12-31 10:45Z","local":"2026-12-31 12:45+02:00"}},
+             "arrival":{"airport":{"iata":"POP"},"scheduledTime":{"utc":"2026-12-31 21:15Z"}}}
+            """);
+        assertThat(job.schedule(f, node)).isTrue();
+        assertThat(f.departureAt.atZone(ZoneId.of("Europe/Bucharest")).toLocalTime().toString()).isEqualTo("12:45");
+        assertThat(f.boardingAt).isEqualTo(Instant.parse("2026-12-31T10:05:00Z"));
+        assertThat(f.arrivalAt).isEqualTo(Instant.parse("2026-12-31T21:15:00Z"));
+        assertThat(f.timeEstimated).isFalse();
+        assertThat(f.arrivalEstimated).isFalse();
+
+        var other = new app.gatemate.trip.FlightEntity();
+        other.departureAt = Instant.parse("2026-12-31T10:00:00Z");
+        other.arrivalAt = Instant.parse("2026-12-31T12:00:00Z");
+        other.timeEstimated = true;
+        var wrongDay = json.readTree("{\"departure\":{\"scheduledTime\":{\"utc\":\"2027-01-02 10:45Z\"}}}");
+        assertThat(job.schedule(other, wrongDay)).isFalse();
+        assertThat(other.timeEstimated).isTrue();
+    }
+
 }
